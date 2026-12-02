@@ -1,0 +1,54 @@
+==================================================
+SLIP 4 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new directory called "test".
+hdfs dfs -mkdir /test
+
+b. Change into the "test" directory.
+# Use /test in next command because Hadoop doesn't have cd
+
+c. Create a subdirectory called "subtest".
+hdfs dfs -mkdir /test/subtest
+
+d. List the files in the "subtest" directory.
+hdfs dfs -ls /test/subtest
+
+
+2. Consider the Friends Data set. Write a Map Reduce program to find number of friends per user.
+from mrjob.job import MRJob
+
+class MRFriends(MRJob):
+    def mapper(self, _, line):
+        userId, name, age, friends = line.split(',')
+        yield userId, int(friends)
+
+    def reducer(self, userId, friends):
+        yield userId, sum(friends)
+
+if __name__ == '__main__':
+    MRFriends.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name "Udetails".
+CREATE DATABASE Udetails;
+
+2. Use the above created Database.
+USE Udetails;
+
+3. Create a table UserData with the fields (uid, name, age, gender, occupation, zipcode) where fields are terminated by ",".
+CREATE TABLE UserData(uid INT, name STRING, age INT, gender STRING, occupation STRING, zipcode STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+
+4. Load data from local storage in the path '/home/abc/data/UData.txt' in the above table.
+LOAD DATA LOCAL INPATH '/home/abc/data/UData.txt' INTO TABLE UserData;
+
+5. Create the same table for UserData partitioned on gender.
+CREATE TABLE UserData_Partition(uid INT, name STRING, age INT, occupation STRING, zipcode STRING)
+PARTITIONED BY (gender STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+
+6. Find number of users for each age.
+SELECT age, COUNT(*) FROM UserData GROUP BY age;
